@@ -288,6 +288,11 @@ export default function KoiWebApp() {
 
       setUrlInput("");
       setView("archive");
+      trackEvent("catch_completed", {
+        platform: newItem.platform,
+        format: formatLabel,
+        is_audio: isAudioOnly,
+      });
       showToast(`Saved ${newItem.title}`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Processing failed");
@@ -549,6 +554,7 @@ export default function KoiWebApp() {
                 onClick={() => {
                   const sample =
                     "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+                  trackEvent("sample_clip_tried");
                   setUrlInput(sample);
                   handleResolveUrl(sample);
                 }}
