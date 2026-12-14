@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  FolderOpen,
   Moon,
   Settings,
   Smartphone,
@@ -61,6 +60,7 @@ export default function KoiWebApp() {
   const [isDragOver, setIsDragOver] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const urlInputRef = useRef<HTMLInputElement | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -144,7 +144,7 @@ export default function KoiWebApp() {
   const handleResolveUrl = async (rawUrl?: string) => {
     const target = (rawUrl ?? urlInput).trim();
     if (!target) {
-      fileInputRef.current?.click();
+      urlInputRef.current?.focus();
       return;
     }
 
@@ -173,6 +173,32 @@ export default function KoiWebApp() {
       setProgress(0);
       setStatusText("");
     }
+  };
+
+  const handleTapPond = async () => {
+    if (isResolving || isProcessing) return;
+    if (urlInput.trim()) {
+      handleResolveUrl();
+      return;
+    }
+    try {
+      const clip = (await navigator.clipboard.readText()).trim();
+      if (/^https?:\/\/\S+/i.test(clip)) {
+        setUrlInput(clip);
+        handleResolveUrl(clip);
+        return;
+      }
+      if (clip) {
+        setUrlInput(clip);
+        urlInputRef.current?.focus();
+        showToast("Clipboard didn't contain a valid link");
+        return;
+      }
+    } catch {
+      // Clipboard permission declined or unavailable — fall back cleanly to focusing the URL bar
+    }
+    urlInputRef.current?.focus();
+    showToast("Paste a link to catch");
   };
 
   const handleCatchFromDeck = async (
@@ -508,10 +534,7 @@ export default function KoiWebApp() {
                   isOrbiting={isResolving || isProcessing}
                   progress={isResolving ? 48 : progress}
                   isDragOver={isDragOver}
-                  onTapPond={() => {
-                    if (urlInput.trim()) handleResolveUrl();
-                    else fileInputRef.current?.click();
-                  }}
+                  onTapPond={handleTapPond}
                   centerLabel={
                     isProcessing
                       ? `${progress}%`
@@ -524,9 +547,11 @@ export default function KoiWebApp() {
                   centerSublabel={
                     isProcessing || isResolving
                       ? statusText || "working locally…"
+                      : isDragOver
+                      ? "drop local media"
                       : urlInput.trim()
-                      ? "click to dial"
-                      : "drop a file"
+                      ? "click to catch"
+                      : "paste a link"
                   }
                 />
               </div>
@@ -541,22 +566,13 @@ export default function KoiWebApp() {
               >
                 <div className="flex items-center gap-2 rounded-xl border border-[var(--koi-rim-strong)] bg-[var(--koi-surf)] p-1.5 transition focus-within:border-[var(--koi-accent)]">
                   <input
+                    ref={urlInputRef}
                     type="url"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="Paste a link or drop a file…"
+                    placeholder="Paste a link…"
                     className="font-mono-tabular w-full bg-transparent px-3 py-2 text-[13px] text-[var(--koi-ink)] placeholder:text-[var(--koi-muted)] focus:outline-none"
                   />
-
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[12.5px] font-medium text-[var(--koi-muted)] transition hover:bg-[var(--koi-surf-2)] hover:text-[var(--koi-ink)]"
-                    title="Pick local video or audio file"
-                  >
-                    <FolderOpen className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">File</span>
-                  </button>
 
                   <button
                     type="submit"
