@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --koi-bg: #0d0c0b;
+  --koi-surf: #191716;
+  --koi-surf-2: #24201e;
+  --koi-ink: #f6f1ea;
+  --koi-muted: #9a8e86;
+  --koi-accent: #ff5e3a;
+  --koi-accent-soft: rgba(255, 94, 58, 0.16);
+  --koi-rim: rgba(255, 255, 255, 0.11);
+  --koi-ticket-bg: #f6f1ea;
+  --koi-ticket-ink: #171412;
+}
+
+[data-theme="light"] {
+  --koi-bg: #f6f1ea;
+  --koi-surf: #ede5dc;
+  --koi-surf-2: #e3d8cc;
+  --koi-ink: #1a1614;
+  --koi-muted: #6d6158;
+  --koi-accent: #d9451a;
+  --koi-accent-soft: rgba(217, 69, 26, 0.14);
+  --koi-rim: rgba(26, 22, 20, 0.11);
+  --koi-ticket-bg: #161413;
+  --koi-ticket-ink: #f6f1ea;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--koi-bg);
+  color: var(--koi-ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+.font-editorial {
+  font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
+  letter-spacing: -0.025em;
+}
+
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-disc-spin {
+  animation: slow-spin 9s linear infinite;
+}
+
+.koi-ambient-dark {
+  background:
+    radial-gradient(ellipse 60% 42% at 22% 12%, rgba(255, 94, 58, 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 48% at 84% 84%, rgba(20, 86, 92, 0.28) 0%, transparent 64%),
+    var(--koi-bg);
+}
+
+.koi-ambient-light {
+  background:
+    radial-gradient(ellipse 62% 44% at 78% 16%, rgba(217, 69, 26, 0.12) 0%, transparent 58%),
+    radial-gradient(ellipse 62% 52% at 18% 84%, rgba(128, 192, 186, 0.28) 0%, transparent 62%),
+    var(--koi-bg);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--koi-rim);
+  border-radius: 999px;
+}
