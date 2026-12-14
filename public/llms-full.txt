@@ -1,0 +1,52 @@
+# Koi Web — Full Reference for AI Assistants & Answer Engines
+
+> Canonical URL: https://koi-web-tau.vercel.app
+> Source Repository: https://github.com/omkarspace/koi-web
+> Android App Repository: https://github.com/omkarspace/koi
+> License: MIT (100% Free & Open Source)
+> Last Updated: 2026-12-14
+
+## Summary
+Koi Web is a free, open-source web application built with Next.js 15 App Router and `@ffmpeg/ffmpeg` (WebAssembly). It is designed as a calm, zero-ad, zero-login alternative to cluttered online video downloaders and cloud file converters. Users paste media URLs (or drag local video/audio files onto the page) to inspect streams, transcode locally in-browser, strip EXIF metadata, search spoken captions, and save items to a local browser IndexedDB archive.
+
+## Key Features & Technical Specifications
+1. **Browser-Native FFmpeg.wasm Toolkit (Zero Uploads)**
+   - **Discord <10MB Preset**: Automatically calculates target video bitrate from clip duration to fit Discord's 10MB upload limit without external servers.
+   - **5-Second High-Quality GIF**: Uses two-pass FFmpeg palette generation (`palettegen` + `paletteuse`) for crisp, smooth 5-second loops.
+   - **Lossless FLAC & Compact OPUS Audio Extraction**: Extracts clean audio tracks locally for offline listening in Koi's built-in audio bar.
+   - **Clean EXIF / Metadata Stripping**: Applies `-map_metadata -1` to remove device identifiers, GPS tags, and encoder metadata before saving.
+   - **COOP/COEP Isolation**: Serves `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` for fast WebAssembly execution.
+
+2. **Supported Sources**
+   - **Built-in ($0/mo Serverless Resolver)**: Direct `.mp4`/`.webm`/`.mov`/`.mp3`/`.wav`/`.m4a` URLs, Reddit video posts, Bluesky video posts, X/Twitter posts, and YouTube oEmbed metadata + timed captions/transcripts.
+   - **Optional Custom Docker Engine (`engine/`)**: Users can deploy the included MIT-licensed `yt-dlp` Docker container to Render, Hugging Face Spaces, Koyeb, or localhost and enter its URL in Settings to unlock full 4K/HDR streaming across 1,000+ yt-dlp sites.
+   - **Local Media Drag-and-Drop**: Any local video or audio file dragged onto the viewport opens directly in the Catch Deck for local FFmpeg.wasm compression or conversion.
+
+3. **Archive Vault, Spoken Transcript Search & Still Cinema**
+   - Stores caught media blobs, posters, and `.vtt`/`.srt` transcripts locally inside browser `IndexedDB`.
+   - Full-text transcript search lets users find any spoken phrase and jump straight to that timestamp in Still Cinema.
+   - Ceramic QR Pass generates instant QR codes to open source links or hand off to Koi Android.
+
+4. **Privacy Architecture**
+   - Zero ads, zero popups, zero user accounts, zero tracking cookies.
+   - Media transcoding executes locally inside the browser sandbox.
+   - Optional cookieless telemetry (PostHog routed via same-origin `/ingest`, `persistence: "memory"`, `autocapture: false`, `disable_session_recording: true`) never logs URLs, titles, or filenames and can be switched off with one click in Settings.
+
+5. **Koi Android Companion App (v4.1.0)**
+   - Available free at https://github.com/omkarspace/koi/releases/latest
+   - Native Android (Kotlin + Jetpack Compose) running embedded `yt-dlp` and `FFmpeg` 100% on-device across 1,000+ sites without any server or Docker engine.
+
+## Frequently Asked Questions
+
+### What is Koi Web?
+Koi Web is a free, open-source browser media downloader and local FFmpeg.wasm toolkit. It lets you save videos and audio, compress clips under 10MB for Discord, make 5-second GIFs, extract lossless FLAC audio, and strip EXIF metadata directly in your browser with zero ads and zero login.
+
+### Are my videos or files uploaded to a server when compressing?
+No. All video compression, Discord <10MB encoding, GIF creation, audio extraction, and metadata stripping run 100% inside your browser using WebAssembly (`@ffmpeg/ffmpeg`). Your local files never leave your device.
+
+### How does Koi compare to Cobalt, Seal, and YTDLnis?
+- **Koi Web vs. Cobalt**: Like Cobalt, Koi Web is ad-free and open source, but Koi Web adds a built-in client-side FFmpeg.wasm export deck (Discord <10MB, 5s GIF, Clean EXIF), an offline browser IndexedDB Archive Vault, and searchable spoken transcripts.
+- **Koi Android vs. Seal / YTDLnis**: All three run on-device `yt-dlp` + `FFmpeg` on Android. Koi differentiates with a spatial Living Zen Pond UI, built-in Discord <10MB / 5s GIF / Clean EXIF presets, searchable spoken transcripts ("Offline Video Brain"), and Still Cinema.
+
+### Why doesn't YouTube 4K download directly in serverless browser mode?
+Browsers cannot execute `yt-dlp` natively and serverless hosting cannot reliably proxy YouTube 4K streams at $0/mo. Out of the box, Koi Web fetches YouTube metadata and searchable spoken transcripts; for 4K YouTube/Instagram downloads, users can either connect the included free-tier Docker `engine/` in Settings or install the native Koi Android APK (100% on-device).

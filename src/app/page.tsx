@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
@@ -84,6 +85,13 @@ export default function KoiWebApp() {
     loadPondItems().then((loaded) => {
       setItems(loaded);
     });
+
+    // Support SearchAction / shareable deep link: /?url=https://...
+    const params = new URLSearchParams(window.location.search);
+    const sharedUrl = params.get("url")?.trim();
+    if (sharedUrl && /^https?:\/\/\S+/i.test(sharedUrl)) {
+      setUrlInput(sharedUrl);
+    }
   }, []);
 
   const toggleTheme = () => {
@@ -568,14 +576,25 @@ export default function KoiWebApp() {
           {/* Minimal Bottom Strip (Zero Scroll, Uncluttered) */}
           <footer className="flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--koi-ink)]/50">
             <span>Zero ads · No login · Runs locally in your browser</span>
-            <a
-              href="https://github.com/omkarspace/koi-web"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition hover:text-[var(--koi-ink)]"
-            >
-              Open source · MIT
-            </a>
+            <nav aria-label="Resources" className="flex items-center gap-4">
+              <Link href="/guide" className="transition hover:text-[var(--koi-ink)]">
+                Guide
+              </Link>
+              <Link href="/faq" className="transition hover:text-[var(--koi-ink)]">
+                FAQ
+              </Link>
+              <Link href="/compare" className="transition hover:text-[var(--koi-ink)]">
+                Compare
+              </Link>
+              <a
+                href="https://github.com/omkarspace/koi-web"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-[var(--koi-ink)]"
+              >
+                MIT
+              </a>
+            </nav>
           </footer>
         </div>
       )}

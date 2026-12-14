@@ -1,0 +1,25 @@
+# Koi Web
+
+> Koi is a free, MIT-licensed, open-source browser media downloader and local FFmpeg.wasm toolkit with zero ads, zero logins, and zero file uploads.
+
+Koi Web lets users paste links from YouTube, X (Twitter), Reddit, Bluesky, and direct media URLs — or drag local video/audio files into the browser — to export Discord <10MB clips, 5-second high-quality GIFs, lossless FLAC or OPUS audio, and EXIF-stripped clean files 100% locally via WebAssembly (`@ffmpeg/ffmpeg`).
+
+## Core Capabilities
+- **100% Client-Side FFmpeg.wasm Processing**: Transcoding, Discord <10MB compression, 5s GIF creation, FLAC/OPUS audio extraction, and metadata stripping (`-map_metadata -1`) happen inside the user's browser tab. Media files are never uploaded to third-party servers.
+- **On-Device Archive Vault & Spoken Transcript Search**: Saved clips and `.vtt`/`.srt` spoken transcripts are stored locally in browser `IndexedDB` so users can search quotes and jump directly to exact timestamps in Still Cinema.
+- **Zero Ads, Zero Paywalls, Zero Login**: Completely free and MIT open source. Optional cookieless analytics can be toggled off anytime in Settings.
+- **Optional Self-Hosted yt-dlp Engine**: Connect a free-tier Docker `koi-engine` container (Render, Hugging Face Spaces, Koyeb, or local Docker) or Cobalt-compatible API URL in Settings to unlock full 4K streaming across 1,000+ sites.
+- **Koi Android Companion App**: Native Kotlin + Jetpack Compose Android app (v4.1.0) with embedded on-device `yt-dlp` and `FFmpeg` supporting 1,000+ sites with zero servers.
+
+## Key Pages
+- [Home & Living Pond](https://koi-web-tau.vercel.app/): Full-screen interactive Zen Pond with instant link catch bar and local FFmpeg.wasm deck.
+- [User Guide & Technical Reference](https://koi-web-tau.vercel.app/guide): Step-by-step instructions for Discord <10MB exports, GIF creation, FLAC extraction, metadata stripping, and self-hosting the Docker yt-dlp engine.
+- [Frequently Asked Questions](https://koi-web-tau.vercel.app/faq): Direct answers on privacy, supported sites, browser FFmpeg.wasm limits, and Koi Web vs Koi Android.
+- [Comparison vs Alternatives](https://koi-web-tau.vercel.app/compare): Factual comparison of Koi Web & Koi Android against Cobalt, Seal, YTDLnis, and ad-heavy online downloaders.
+- [Full Documentation for LLMs](https://koi-web-tau.vercel.app/llms-full.txt): Complete single-file reference for AI assistants and answer engines.
+
+## Source & Companion Links
+- Web Source Code (MIT): https://github.com/omkarspace/koi-web
+- Android App Repository (MIT): https://github.com/omkarspace/koi
+- Android APK Releases: https://github.com/omkarspace/koi/releases/latest
+- Android Project Website: https://omkarspace.github.io/koi/

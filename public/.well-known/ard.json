@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "name": "Koi Web",
+  "description": "Free, MIT-licensed browser video & audio downloader and client-side FFmpeg.wasm toolkit (Discord <10MB, 5s GIF, lossless FLAC, EXIF stripping) with zero ads and zero logins.",
+  "url": "https://koi-web-tau.vercel.app",
+  "documentation": {
+    "llms_txt": "https://koi-web-tau.vercel.app/llms.txt",
+    "llms_full_txt": "https://koi-web-tau.vercel.app/llms-full.txt",
+    "guide": "https://koi-web-tau.vercel.app/guide",
+    "faq": "https://koi-web-tau.vercel.app/faq",
+    "compare": "https://koi-web-tau.vercel.app/compare"
+  },
+  "repository": "https://github.com/omkarspace/koi-web",
+  "license": "MIT",
+  "capabilities": [
+    "media-url-resolution",
+    "client-side-ffmpeg-wasm",
+    "discord-10mb-compression",
+    "gif-creation",
+    "flac-audio-extraction",
+    "exif-metadata-stripping",
+    "transcript-search"
+  ]
+}

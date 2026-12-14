@@ -32,13 +32,27 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Enable SharedArrayBuffer for fast multi-threaded FFmpeg.wasm while allowing cross-origin posters/embeds
+        // Enable SharedArrayBuffer for fast multi-threaded FFmpeg.wasm + advertise llms.txt & ARD for AI agents
         source: "/(.*)",
         headers: [
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Link",
+            value:
+              '</llms.txt>; rel="alternate"; type="text/markdown", </.well-known/ard.json>; rel="ard"',
+          },
         ],
+      },
+      {
+        source: "/api/(.*)",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/ingest/(.*)",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
   },
