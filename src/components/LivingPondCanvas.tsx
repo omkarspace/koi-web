@@ -8,6 +8,7 @@ interface LivingPondCanvasProps {
   isOrbiting: boolean;
   progress: number; // 0..100
   isDragOver?: boolean;
+  size?: number;
   onTapPond: () => void;
   centerLabel: string;
   centerSublabel: string;
@@ -18,22 +19,23 @@ export function LivingPondCanvas({
   isOrbiting,
   progress,
   isDragOver = false,
+  size = 380,
   onTapPond,
   centerLabel,
   centerSublabel,
 }: LivingPondCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ripplesRef = useRef<Array<{ r: number; alpha: number; color: string }>>([]);
-  const stateRef = useRef({ theme, isOrbiting, progress, isDragOver });
+  const stateRef = useRef({ theme, isOrbiting, progress, isDragOver, size });
 
   useEffect(() => {
-    stateRef.current = { theme, isOrbiting, progress, isDragOver };
-  }, [theme, isOrbiting, progress, isDragOver]);
+    stateRef.current = { theme, isOrbiting, progress, isDragOver, size };
+  }, [theme, isOrbiting, progress, isDragOver, size]);
 
   const spawnRipple = (coral = true) => {
     ripplesRef.current.push({
-      r: 22,
-      alpha: 0.65,
+      r: 26,
+      alpha: 0.7,
       color: coral ? "255,94,58" : "210,242,240",
     });
   };
@@ -48,25 +50,31 @@ export function LivingPondCanvas({
     const startTime = performance.now();
 
     const draw = (now: number) => {
-      const { theme: curTheme, isOrbiting: orbiting, progress: pct, isDragOver: dragOver } =
-        stateRef.current;
+      const {
+        theme: curTheme,
+        isOrbiting: orbiting,
+        progress: pct,
+        isDragOver: dragOver,
+        size: curSize,
+      } = stateRef.current;
       const isDark = curTheme === "dark";
       const t = (now - startTime) / 1000;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const size = 340;
-      if (cv.width !== size * dpr || cv.height !== size * dpr) {
-        cv.width = size * dpr;
-        cv.height = size * dpr;
+      const base = 360;
+      const targetPx = Math.round(curSize * dpr);
+      if (cv.width !== targetPx || cv.height !== targetPx) {
+        cv.width = targetPx;
+        cv.height = targetPx;
       }
 
       ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, size, size);
+      ctx.scale((curSize / base) * dpr, (curSize / base) * dpr);
+      ctx.clearRect(0, 0, base, base);
 
-      const cx = size / 2;
-      const cy = size / 2;
-      const R = dragOver ? 142 : 136;
+      const cx = base / 2;
+      const cy = base / 2;
+      const R = dragOver ? 148 : 142;
 
       const tracePond = (r: number) => {
         ctx.beginPath();
@@ -83,23 +91,21 @@ export function LivingPondCanvas({
         ctx.closePath();
       };
 
-      // Subtle outer ceramic bank shadow
-      tracePond(R + 9);
+      tracePond(R + 10);
       ctx.fillStyle = isDark
         ? dragOver
-          ? "rgba(255,94,58,0.14)"
+          ? "rgba(255,94,58,0.16)"
           : "rgba(255,255,255,0.045)"
         : dragOver
-        ? "rgba(217,69,26,0.14)"
+        ? "rgba(217,69,26,0.16)"
         : "rgba(90,78,66,0.10)";
       ctx.fill();
 
-      // Clip interior water
       ctx.save();
       tracePond(R);
       ctx.clip();
 
-      const wg = ctx.createRadialGradient(cx - 16, cy - 22, 12, cx, cy, R + 12);
+      const wg = ctx.createRadialGradient(cx - 18, cy - 22, 14, cx, cy, R + 12);
       if (isDark) {
         wg.addColorStop(0, "#1D444A");
         wg.addColorStop(0.54, "#10272C");
@@ -112,15 +118,14 @@ export function LivingPondCanvas({
         wg.addColorStop(1, "#97B8BB");
       }
       ctx.fillStyle = wg;
-      ctx.fillRect(0, 0, size, size);
+      ctx.fillRect(0, 0, base, base);
 
-      // Submerged river pebbles
       const pebbles = [
-        { x: cx - 54, y: cy + 56, rx: 17, ry: 11, rot: 0.4 },
-        { x: cx + 56, y: cy - 50, rx: 15, ry: 10, rot: -0.5 },
-        { x: cx + 28, y: cy + 72, rx: 12, ry: 8, rot: 0.8 },
-        { x: cx - 68, y: cy - 24, rx: 13, ry: 9, rot: -0.2 },
-        { x: cx + 6, y: cy - 82, rx: 16, ry: 9, rot: 0.25 },
+        { x: cx - 56, y: cy + 58, rx: 18, ry: 12, rot: 0.4 },
+        { x: cx + 58, y: cy - 52, rx: 16, ry: 10, rot: -0.5 },
+        { x: cx + 30, y: cy + 74, rx: 13, ry: 8, rot: 0.8 },
+        { x: cx - 72, y: cy - 24, rx: 14, ry: 9, rot: -0.2 },
+        { x: cx + 6, y: cy - 86, rx: 16, ry: 9, rot: 0.25 },
       ];
       for (const pb of pebbles) {
         ctx.save();
@@ -133,15 +138,14 @@ export function LivingPondCanvas({
         ctx.restore();
       }
 
-      // Gently breathing underwater caustics
       ctx.strokeStyle = isDark ? "rgba(130,215,212,0.09)" : "rgba(255,255,255,0.38)";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.ellipse(
         cx + Math.sin(t * 0.6) * 5,
         cy + Math.cos(t * 0.5) * 4,
-        52 + Math.sin(t * 0.8) * 3,
-        45 + Math.cos(t * 0.7) * 3,
+        54 + Math.sin(t * 0.8) * 3,
+        46 + Math.cos(t * 0.7) * 3,
         0.25,
         0,
         Math.PI * 2
@@ -151,15 +155,14 @@ export function LivingPondCanvas({
       ctx.ellipse(
         cx - Math.cos(t * 0.45) * 4,
         cy + Math.sin(t * 0.55) * 4,
-        90 + Math.cos(t * 0.6) * 3,
-        76 + Math.sin(t * 0.6) * 3,
+        94 + Math.cos(t * 0.6) * 3,
+        80 + Math.sin(t * 0.6) * 3,
         -0.3,
         0,
         Math.PI * 2
       );
       ctx.stroke();
 
-      // Interactive tap ripples
       for (let i = ripplesRef.current.length - 1; i >= 0; i--) {
         const rp = ripplesRef.current[i];
         rp.r += 1.65;
@@ -175,8 +178,7 @@ export function LivingPondCanvas({
         ctx.stroke();
       }
 
-      // Yin-Yang Orbit progress track when downloading or transcoding
-      const orbitR = 82;
+      const orbitR = 86;
       const baseAngle = t * (orbiting ? 1.55 : 0.48);
 
       if (orbiting) {
@@ -205,16 +207,14 @@ export function LivingPondCanvas({
         ctx.stroke();
         ctx.shadowBlur = 0;
       } else {
-        // Subtle ambient concentric rings
-        const pulse = (t * 20) % 72;
-        ctx.strokeStyle = `rgba(255,115,78,${Math.max(0, 0.28 - pulse / 260).toFixed(3)})`;
+        const pulse = (t * 20) % 78;
+        ctx.strokeStyle = `rgba(255,115,78,${Math.max(0, 0.28 - pulse / 280).toFixed(3)})`;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(cx, cy, 40 + pulse, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 42 + pulse, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Draw equal-size 6-facet Origami Koi
       const drawKoi = (
         x: number,
         y: number,
@@ -226,7 +226,7 @@ export function LivingPondCanvas({
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(ang);
-        ctx.scale(1.04, 1.04);
+        ctx.scale(1.06, 1.06);
 
         const w1 = Math.sin(t * (orbiting ? 9.5 : 4.2) + phase) * 3.1;
         const w2 = Math.sin(t * (orbiting ? 9.5 : 4.2) + phase - 1.1) * 5.2;
@@ -278,12 +278,12 @@ export function LivingPondCanvas({
               };
 
         if (!isShadow) {
-          const g = ctx.createRadialGradient(2, 0, 2, 0, 0, 40);
+          const g = ctx.createRadialGradient(2, 0, 2, 0, 0, 42);
           g.addColorStop(0, col.glow);
           g.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(0, 0, 40, 0, Math.PI * 2);
+          ctx.arc(0, 0, 42, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -320,7 +320,7 @@ export function LivingPondCanvas({
         ctx.restore();
       };
 
-      const rCur = orbiting ? orbitR : 74;
+      const rCur = orbiting ? orbitR : 78;
       const a1 = baseAngle;
       const a2 = baseAngle + Math.PI;
       const x1 = cx + Math.cos(a1) * rCur;
@@ -333,7 +333,6 @@ export function LivingPondCanvas({
       drawKoi(x2, y2, a2 + Math.PI / 2, "pearl", false, 2.4);
       drawKoi(x1, y1, a1 + Math.PI / 2, "coral", false, 0);
 
-      // Subtle glass water sheen arc
       ctx.strokeStyle = isDark ? "rgba(200,240,238,0.16)" : "rgba(255,255,255,0.60)";
       ctx.lineWidth = 2.2;
       ctx.lineCap = "round";
@@ -343,7 +342,6 @@ export function LivingPondCanvas({
 
       ctx.restore();
 
-      // Pond ceramic rim stroke
       tracePond(R);
       ctx.strokeStyle = dragOver
         ? "#FF5E3A"
@@ -353,14 +351,7 @@ export function LivingPondCanvas({
       ctx.lineWidth = dragOver ? 2.4 : 1.6;
       ctx.stroke();
 
-      // Rim-resting lily pads
-      const drawLily = (
-        x: number,
-        y: number,
-        r: number,
-        notch: number,
-        bud: boolean
-      ) => {
+      const drawLily = (x: number, y: number, r: number, notch: number, bud: boolean) => {
         ctx.save();
         ctx.translate(x, y);
         ctx.fillStyle = isDark ? "rgba(0,0,0,0.44)" : "rgba(15,48,45,0.16)";
@@ -407,8 +398,8 @@ export function LivingPondCanvas({
         ctx.restore();
       };
 
-      drawLily(cx - 94, cy - 78, 26, 0.7 + Math.sin(t * 0.5) * 0.04, false);
-      drawLily(cx + 96, cy + 80, 21, -2.2 + Math.cos(t * 0.45) * 0.04, true);
+      drawLily(cx - 98, cy - 82, 27, 0.7 + Math.sin(t * 0.5) * 0.04, false);
+      drawLily(cx + 100, cy + 84, 22, -2.2 + Math.cos(t * 0.45) * 0.04, true);
 
       ctx.restore();
       rafId = requestAnimationFrame(draw);
@@ -425,16 +416,18 @@ export function LivingPondCanvas({
         spawnRipple(true);
         onTapPond();
       }}
-      className="group relative flex h-[340px] w-[340px] cursor-pointer items-center justify-center rounded-full focus:outline-none"
+      style={{ width: size, height: size }}
+      className="group relative flex max-w-full cursor-pointer items-center justify-center rounded-full focus:outline-none"
       aria-label="Drop or catch media in the Living Zen Pond"
     >
       <canvas
         ref={canvasRef}
-        className="h-[340px] w-[340px] transition-transform duration-300 group-hover:scale-[1.02]"
+        style={{ width: size, height: size }}
+        className="max-w-full transition-transform duration-300 group-hover:scale-[1.02]"
       />
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         <span
-          className={`font-editorial text-[30px] font-semibold leading-none tracking-tight transition-transform duration-200 group-hover:scale-105 ${
+          className={`font-editorial text-[34px] font-semibold leading-none tracking-tight transition-transform duration-200 group-hover:scale-105 ${
             theme === "dark"
               ? "text-[#F8F4EE] drop-shadow-[0_2px_14px_rgba(0,0,0,0.75)]"
               : "text-[#142325] drop-shadow-[0_2px_12px_rgba(255,255,255,0.85)]"
@@ -443,7 +436,7 @@ export function LivingPondCanvas({
           {centerLabel}
         </span>
         <span
-          className={`font-mono-tabular mt-1.5 text-[11px] font-medium ${
+          className={`font-mono-tabular mt-1.5 text-[11.5px] font-medium ${
             theme === "dark" ? "text-[#B9CECF]" : "text-[#3C585C]"
           }`}
         >
