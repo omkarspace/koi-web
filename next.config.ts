@@ -4,6 +4,15 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    return [
+      {
+        source: "/posters/:path*",
+        destination:
+          "https://raw.githubusercontent.com/omkarspace/koi-web/main/public/posters/:path*",
+      },
+    ];
+  },
   async headers() {
     return [
       {
