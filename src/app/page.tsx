@@ -2,7 +2,10 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
+  ClipboardPaste,
+  Link2,
   Moon,
   Settings,
   Smartphone,
@@ -27,7 +30,7 @@ import {
 import { extractVideoPoster, transcodeInBrowser } from "@/lib/ffmpegClient";
 import { trackEvent } from "@/lib/analytics";
 import { KoiLogo } from "@/components/KoiLogo";
-import { LivingPondCanvas } from "@/components/LivingPondCanvas";
+import { FullscreenPondBg } from "@/components/FullscreenPondBg";
 import { RotaryCatchDeck } from "@/components/RotaryCatchDeck";
 import { ArchiveVault } from "@/components/ArchiveVault";
 import { StillCinema } from "@/components/StillCinema";
@@ -46,7 +49,7 @@ export default function KoiWebApp() {
     seekSec: 0,
   });
   const [qrItem, setQrItem] = useState<PondMediaItem | null>(null);
-  const [activeAudioItem, setActiveAudioItem] = useState<PondMediaItem>(DEMO_ITEMS[2]);
+  const [activeAudioItem, setActiveAudioItem] = useState<PondMediaItem | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [engineUrl, setEngineUrl] = useState(
     process.env.NEXT_PUBLIC_KOI_ENGINE_URL || ""
@@ -80,8 +83,6 @@ export default function KoiWebApp() {
 
     loadPondItems().then((loaded) => {
       setItems(loaded);
-      const audioCandidate = loaded.find((i) => i.isAudioOnly) || loaded[0];
-      if (audioCandidate) setActiveAudioItem(audioCandidate);
     });
   }, []);
 
@@ -175,12 +176,8 @@ export default function KoiWebApp() {
     }
   };
 
-  const handleTapPond = async () => {
+  const handlePasteClipboard = async () => {
     if (isResolving || isProcessing) return;
-    if (urlInput.trim()) {
-      handleResolveUrl();
-      return;
-    }
     try {
       const clip = (await navigator.clipboard.readText()).trim();
       if (/^https?:\/\/\S+/i.test(clip)) {
@@ -191,14 +188,14 @@ export default function KoiWebApp() {
       if (clip) {
         setUrlInput(clip);
         urlInputRef.current?.focus();
-        showToast("Clipboard didn't contain a valid link");
+        showToast("Clipboard didn't contain a link");
         return;
       }
     } catch {
-      // Clipboard permission declined or unavailable — fall back cleanly to focusing the URL bar
+      // Clipboard denied — focus input cleanly
     }
     urlInputRef.current?.focus();
-    showToast("Paste a link to catch");
+    showToast("Press Ctrl+V / ⌘V to paste a link");
   };
 
   const handleCatchFromDeck = async (
@@ -324,28 +321,26 @@ export default function KoiWebApp() {
   const handleClearStorage = async () => {
     await clearAllPondStorage();
     setItems(DEMO_ITEMS);
-    setActiveAudioItem(DEMO_ITEMS[2]);
+    setActiveAudioItem(null);
     setSettingsOpen(false);
     showToast("Local storage reset");
   };
 
-  const stageClass = theme === "dark" ? "koi-stage-dark" : "koi-stage-light";
-
-  const navItems: Array<{ key: SpatialView; label: string; count?: number }> = [
-    { key: "pond", label: "Pond" },
-    { key: "archive", label: "Archive", count: items.length },
-    { key: "cinema", label: "Still Cinema" },
-    { key: "qr", label: "QR Pass" },
-  ];
+  const isPondHome = view === "pond";
+  const isDark = theme === "dark";
 
   return (
     <div
-      className="flex min-h-dvh w-full bg-[var(--koi-bg)] text-[var(--koi-ink)]"
+      className={`relative w-screen text-[var(--koi-ink)] ${
+        isPondHome ? "h-dvh overflow-hidden" : "min-h-dvh overflow-x-hidden"
+      }`}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragOver(true);
       }}
-      onDragLeave={() => setIsDragOver(false)}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setIsDragOver(false);
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setIsDragOver(false);
@@ -353,6 +348,7 @@ export default function KoiWebApp() {
         if (file) handleLocalFile(file);
       }}
     >
+      {/* Hidden input kept for Archive/Deck local media picking & silent drag-drop */}
       <input
         ref={fileInputRef}
         type="file"
@@ -365,340 +361,362 @@ export default function KoiWebApp() {
         }}
       />
 
-      {/* Quiet Desktop Left Rail (232px — Arc / Linear / MUBI restraint) */}
-      <aside className="hidden w-[232px] shrink-0 flex-col justify-between border-r border-[var(--koi-rim)] bg-[var(--koi-rail)] px-4 py-5 md:flex">
-        <div className="space-y-8">
-          {/* Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => setView("pond")}
-            className="flex items-center gap-2.5 px-2 focus:outline-none"
-          >
-            <KoiLogo size={26} />
-            <span className="font-editorial text-[26px] leading-none text-[var(--koi-ink)]">
-              koi
-            </span>
-          </button>
+      {/* Full-Viewport Ambient Koi Pond (Always Alive Underneath) */}
+      <FullscreenPondBg
+        theme={theme}
+        isCatching={isResolving || isProcessing}
+        isDragOver={isDragOver}
+      />
 
-          {/* Primary Navigation — Pure Typography + 5px Coral Dot */}
-          <nav aria-label="Workspace" className="space-y-0.5">
-            {navItems.map((nav) => {
-              const active =
-                view === nav.key || (nav.key === "pond" && view === "dial");
-              return (
-                <button
-                  key={nav.key}
-                  type="button"
-                  onClick={() => {
-                    if (nav.key === "cinema") handleOpenCinema(items[0], 0);
-                    else if (nav.key === "qr") {
-                      setQrItem(items[0] || null);
-                      setView("qr");
-                    } else setView(nav.key);
-                  }}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[13.5px] transition ${
-                    active
-                      ? "bg-[var(--koi-surf)] font-medium text-[var(--koi-ink)]"
-                      : "text-[var(--koi-muted)] hover:text-[var(--koi-ink)]"
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full transition-opacity ${
-                        active ? "bg-[var(--koi-accent)] opacity-100" : "opacity-0"
-                      }`}
-                    />
-                    {nav.label}
-                  </span>
-                  {typeof nav.count === "number" && (
-                    <span className="font-mono-tabular text-[11px] text-[var(--koi-muted)]">
-                      {nav.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Live Recent Items in Pond (Real Utility, Zero Fluff) */}
-          <div className="space-y-2 border-t border-[var(--koi-rim)] pt-5">
-            <div className="font-mono-tabular px-2.5 text-[10px] uppercase tracking-[0.1em] text-[var(--koi-faint)]">
-              In Pond
-            </div>
-            <div className="space-y-1">
-              {items.slice(0, 5).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleOpenCinema(item, 0)}
-                  className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition hover:bg-[var(--koi-surf)]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.thumbnail}
-                    alt=""
-                    className="h-7 w-7 shrink-0 rounded-md object-cover opacity-85 group-hover:opacity-100"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[12.5px] text-[var(--koi-ink)]">
-                      {item.title}
-                    </div>
-                    <div className="font-mono-tabular truncate text-[10px] text-[var(--koi-muted)]">
-                      {item.formatLabel}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
+      {/* Subtle Drag-Over Indication */}
+      {isDragOver && (
+        <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
+          <div className="rounded-2xl border border-[var(--koi-accent)] bg-[var(--koi-bg)]/90 px-7 py-5 text-center shadow-2xl">
+            <p className="font-editorial text-[28px] leading-none text-[var(--koi-ink)]">
+              Release into the pond
+            </p>
+            <p className="mt-2 text-[12.5px] text-[var(--koi-muted)]">
+              Compress locally with FFmpeg.wasm · nothing is uploaded
+            </p>
           </div>
         </div>
+      )}
 
-        {/* Quiet Bottom Utility Footer */}
-        <div className="space-y-1 border-t border-[var(--koi-rim)] pt-4">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[var(--koi-muted)] transition hover:text-[var(--koi-ink)]"
-          >
-            {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            {theme === "dark" ? "Washi light" : "Obsidian dark"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[var(--koi-muted)] transition hover:text-[var(--koi-ink)]"
-          >
-            <Settings className="h-3.5 w-3.5" />
-            Settings &amp; Engine
-          </button>
-          <a
-            href="https://github.com/omkarspace/koi/releases/latest"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[var(--koi-muted)] transition hover:text-[var(--koi-accent)]"
-          >
-            <Smartphone className="h-3.5 w-3.5" />
-            Android APK
-          </a>
-        </div>
-      </aside>
-
-      {/* Main Content Shell */}
-      <div className={`flex min-h-dvh flex-1 flex-col ${stageClass}`}>
-        {/* Mobile-Only Minimal Header */}
-        <header className="flex h-14 items-center justify-between border-b border-[var(--koi-rim)] px-4 md:hidden">
-          <button
-            type="button"
-            onClick={() => setView("pond")}
-            className="flex items-center gap-2"
-          >
-            <KoiLogo size={24} />
-            <span className="font-editorial text-[22px] leading-none">koi</span>
-          </button>
-          <div className="flex items-center gap-2">
+      {/* VIEW 1: FULL-SCREEN ZERO-SCROLL AMBIENT POND + MINIMAL SEARCH BAR */}
+      {isPondHome && (
+        <div className="relative z-10 flex h-dvh w-full flex-col justify-between px-6 py-5 sm:px-10 sm:py-7">
+          {/* Whisper-Quiet Top Bar */}
+          <header className="flex items-center justify-between">
             <button
               type="button"
-              onClick={toggleTheme}
-              className="p-2 text-[var(--koi-muted)]"
-              aria-label="Toggle theme"
+              onClick={() => setView("pond")}
+              className="flex items-center gap-2.5 focus:outline-none"
             >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <KoiLogo size={26} />
+              <span className="font-editorial text-[24px] font-normal italic leading-none tracking-[-0.02em] text-[var(--koi-ink)]">
+                koi
+              </span>
             </button>
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="p-2 text-[var(--koi-muted)]"
-              aria-label="Settings"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
-          </div>
-        </header>
 
-        {/* Active View Stage */}
-        <main className="flex-1">
-          {/* VIEW 1: OPEN BORDERLESS LIVING POND STAGE (Zero Cards, Zero Marketing Fluff) */}
-          {view === "pond" && (
-            <div className="mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-[680px] flex-col items-center justify-center px-6 py-10">
-              {/* Calm Understated Title */}
-              <h1 className="font-editorial text-center text-[38px] leading-none text-[var(--koi-ink)] sm:text-[44px]">
-                Drop a stream. Keep it{" "}
-                <em className="text-[var(--koi-accent)]">still.</em>
-              </h1>
-
-              {/* Borderless Sculptural Living Zen Pond floating directly on the open canvas */}
-              <div className="my-7 flex items-center justify-center">
-                <LivingPondCanvas
-                  theme={theme}
-                  size={348}
-                  isOrbiting={isResolving || isProcessing}
-                  progress={isResolving ? 48 : progress}
-                  isDragOver={isDragOver}
-                  onTapPond={handleTapPond}
-                  centerLabel={
-                    isProcessing
-                      ? `${progress}%`
-                      : isResolving
-                      ? "Catching"
-                      : isDragOver
-                      ? "Release"
-                      : "Drop"
-                  }
-                  centerSublabel={
-                    isProcessing || isResolving
-                      ? statusText || "working locally…"
-                      : isDragOver
-                      ? "drop local media"
-                      : urlInput.trim()
-                      ? "click to catch"
-                      : "paste a link"
-                  }
-                />
-              </div>
-
-              {/* Single Razor-Clean Spotlight / Cobalt Command Bar */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleResolveUrl();
-                }}
-                className="w-full"
+            <nav aria-label="Workspace" className="flex items-center gap-5 sm:gap-7">
+              <button
+                type="button"
+                onClick={() => setView("archive")}
+                className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--koi-ink)]/75 transition hover:text-[var(--koi-ink)]"
               >
-                <div className="flex items-center gap-2 rounded-xl border border-[var(--koi-rim-strong)] bg-[var(--koi-surf)] p-1.5 transition focus-within:border-[var(--koi-accent)]">
+                Archive
+                <span className="font-mono-tabular text-[11px] text-[var(--koi-ink)]/45">
+                  {items.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenCinema(items[0], 0)}
+                className="hidden text-[13px] font-medium text-[var(--koi-ink)]/75 transition hover:text-[var(--koi-ink)] sm:inline"
+              >
+                Cinema
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setQrItem(items[0] || null);
+                  setView("qr");
+                }}
+                className="hidden text-[13px] font-medium text-[var(--koi-ink)]/75 transition hover:text-[var(--koi-ink)] sm:inline"
+              >
+                QR Pass
+              </button>
+
+              <span className="hidden h-3.5 w-px bg-[var(--koi-rim-strong)] sm:inline-block" />
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={isDark ? "Switch to Washi light pond" : "Switch to Obsidian dark pond"}
+                  className="rounded-lg p-2 text-[var(--koi-ink)]/70 transition hover:bg-white/10 hover:text-[var(--koi-ink)]"
+                >
+                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  aria-label="Settings and Engine"
+                  className="rounded-lg p-2 text-[var(--koi-ink)]/70 transition hover:bg-white/10 hover:text-[var(--koi-ink)]"
+                >
+                  <Settings className="h-4 w-4" />
+                </button>
+                <a
+                  href="https://github.com/omkarspace/koi/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-1 hidden items-center gap-1.5 rounded-lg border border-[var(--koi-rim-strong)] px-3 py-1.5 text-[12px] font-medium text-[var(--koi-ink)]/85 backdrop-blur-md transition hover:border-[var(--koi-accent)] hover:text-[var(--koi-ink)] md:inline-flex"
+                >
+                  <Smartphone className="h-3.5 w-3.5 text-[var(--koi-accent)]" />
+                  Android
+                </a>
+              </div>
+            </nav>
+          </header>
+
+          {/* Centered Minimal Stage Floating Directly Over the Swimming Koi */}
+          <main className="mx-auto flex w-full max-w-[630px] flex-col items-center text-center">
+            <h1 className="font-editorial text-[42px] font-light leading-[1.07] tracking-[-0.03em] text-[var(--koi-ink)] sm:text-[56px]">
+              Save any video or audio.
+              <br />
+              Keep it{" "}
+              <em className="font-normal italic text-[var(--koi-accent)]">still.</em>
+            </h1>
+
+            <p className="mt-4 max-w-[490px] text-[14.5px] font-normal leading-[1.65] tracking-[-0.005em] text-[var(--koi-ink)]/68 sm:text-[15px]">
+              Open-source video &amp; audio downloader in your browser.
+              <br className="hidden sm:inline" /> Save clean clips, Discord &lt;10MB
+              exports, 5s GIFs &amp; lossless FLAC.
+            </p>
+
+            {/* Minimal Centered Search / Link Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleResolveUrl();
+              }}
+              className="mt-8 w-full"
+            >
+              <div
+                className={`relative overflow-hidden rounded-2xl border transition-all duration-200 focus-within:border-[var(--koi-accent)]/85 ${
+                  isDark
+                    ? "border-white/[0.13] bg-[#081114]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_28px_80px_rgba(0,0,0,0.58)] backdrop-blur-2xl"
+                    : "border-black/[0.13] bg-[#F8F5EE]/84 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_64px_rgba(16,42,46,0.16)] backdrop-blur-2xl"
+                }`}
+              >
+                <div className="flex items-center gap-2 p-2">
+                  <Link2 className="ml-3 h-4 w-4 shrink-0 text-[var(--koi-ink)]/42" />
+
                   <input
                     ref={urlInputRef}
                     type="url"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="Paste a link…"
-                    className="font-mono-tabular w-full bg-transparent px-3 py-2 text-[13px] text-[var(--koi-ink)] placeholder:text-[var(--koi-muted)] focus:outline-none"
+                    placeholder="Paste a video or audio link…"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="w-full bg-transparent px-1.5 py-2.5 text-[14.5px] tracking-[-0.01em] text-[var(--koi-ink)] placeholder:text-[var(--koi-ink)]/42 focus:outline-none"
                   />
+
+                  {!urlInput.trim() && (
+                    <button
+                      type="button"
+                      onClick={handlePasteClipboard}
+                      title="Paste link from clipboard"
+                      className="hidden shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[12.5px] font-medium text-[var(--koi-ink)]/62 transition hover:bg-white/10 hover:text-[var(--koi-ink)] sm:inline-flex"
+                    >
+                      <ClipboardPaste className="h-3.5 w-3.5" />
+                      Paste
+                    </button>
+                  )}
 
                   <button
                     type="submit"
                     disabled={isResolving}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--koi-accent)] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--koi-accent)] px-5 py-2.5 text-[13.5px] font-medium tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition hover:brightness-110 disabled:opacity-55"
                   >
-                    {isResolving ? "…" : "Catch"}
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    {isResolving ? "Catching…" : "Catch"}
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
-              </form>
 
-              {/* Quiet Single-Line Hardware Footer Note (Zero Pills, Zero Cards) */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[12px] text-[var(--koi-muted)]">
-                <span>Local FFmpeg.wasm (Discord &lt;10MB · 5s GIF · FLAC)</span>
-                <span className="text-[var(--koi-faint)]">·</span>
+                {(isResolving || isProcessing) && (
+                  <div className="h-[2px] w-full bg-white/10">
+                    <div
+                      className="h-full bg-[var(--koi-accent)] transition-all duration-300"
+                      style={{ width: `${Math.max(18, progress)}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            </form>
+
+            {/* Minimal Context & One-Click Sample */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] tracking-[0.005em] text-[var(--koi-ink)]/52">
+              <span>
+                {isResolving && statusText
+                  ? statusText
+                  : "YouTube · X · Reddit · Bluesky · Direct links"}
+              </span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const sample =
+                    "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+                  setUrlInput(sample);
+                  handleResolveUrl(sample);
+                }}
+                className="text-[var(--koi-ink)]/78 underline decoration-current/35 underline-offset-4 transition hover:text-[var(--koi-ink)]"
+              >
+                Try sample clip
+              </button>
+            </div>
+          </main>
+
+          {/* Minimal Bottom Strip (Zero Scroll, Uncluttered) */}
+          <footer className="flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--koi-ink)]/50">
+            <span>Zero ads · No login · Runs locally in your browser</span>
+            <a
+              href="https://github.com/omkarspace/koi-web"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-[var(--koi-ink)]"
+            >
+              Open source · MIT
+            </a>
+          </footer>
+        </div>
+      )}
+
+      {/* SUB-VIEWS: TRANSLUCENT WORKSPACE OVER THE LIVING POND */}
+      {!isPondHome && (
+        <div
+          className={`relative z-10 flex min-h-dvh flex-col backdrop-blur-2xl ${
+            isDark ? "bg-[#0A0E10]/88" : "bg-[#F5F0E8]/90"
+          }`}
+        >
+          {view !== "cinema" && (
+            <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--koi-rim)] bg-[var(--koi-bg)]/80 px-5 backdrop-blur-xl sm:px-8">
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setView("pond")}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium text-[var(--koi-muted)] transition hover:text-[var(--koi-ink)]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Pond
+                </button>
+                <span className="h-3.5 w-px bg-[var(--koi-rim-strong)]" />
+                <div className="flex items-center gap-2">
+                  <KoiLogo size={20} />
+                  <span className="font-editorial text-[20px] leading-none text-[var(--koi-ink)]">
+                    koi
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setView("archive")}
+                  className={`text-[13px] font-medium transition ${
+                    view === "archive"
+                      ? "text-[var(--koi-ink)]"
+                      : "text-[var(--koi-muted)] hover:text-[var(--koi-ink)]"
+                  }`}
+                >
+                  Archive ({items.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenCinema(items[0], 0)}
+                  className="hidden text-[13px] font-medium text-[var(--koi-muted)] transition hover:text-[var(--koi-ink)] sm:inline"
+                >
+                  Cinema
+                </button>
                 <button
                   type="button"
                   onClick={() => {
-                    const sample =
-                      "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
-                    setUrlInput(sample);
-                    handleResolveUrl(sample);
-                  }}
-                  className="underline decoration-[var(--koi-rim-strong)] underline-offset-4 transition hover:text-[var(--koi-ink)]"
-                >
-                  Try sample clip
-                </button>
-                <span className="text-[var(--koi-faint)]">·</span>
-                <span>Zero ads, zero login</span>
-              </div>
-            </div>
-          )}
-
-          {/* VIEW 2: LEICA ROTARY CATCH DECK */}
-          {view === "dial" && resolvedMedia && (
-            <RotaryCatchDeck
-              media={resolvedMedia}
-              onBack={() => setView("pond")}
-              onOpenSettings={() => setSettingsOpen(true)}
-              onCatch={handleCatchFromDeck}
-              onPickLocalFile={() => fileInputRef.current?.click()}
-              isProcessing={isProcessing}
-              progress={progress}
-              statusText={statusText}
-            />
-          )}
-
-          {/* VIEW 3: MUBI EDITORIAL ARCHIVE + SPOKEN TRANSCRIPT INSPECTOR */}
-          {view === "archive" && (
-            <ArchiveVault
-              items={items}
-              onOpenCinema={handleOpenCinema}
-              onOpenQr={(item) => {
-                setQrItem(item);
-                setView("qr");
-              }}
-              onSelectAudio={(item) => {
-                setActiveAudioItem(item);
-                showToast(`Loaded "${item.title}"`);
-              }}
-              onDeleteItem={handleDeleteItem}
-              onAttachTranscript={handleAttachTranscript}
-              onPickLocalFile={() => fileInputRef.current?.click()}
-            />
-          )}
-
-          {/* VIEW 4: DARKROOM STILL CINEMA */}
-          {view === "cinema" && (
-            <StillCinema
-              items={items}
-              initialIndex={cinemaState.index}
-              initialSeekSec={cinemaState.seekSec}
-              onClose={() => setView("archive")}
-              onHandoffAudio={(item) => {
-                setActiveAudioItem(item);
-                setView("archive");
-              }}
-              onOpenQr={(item) => {
-                setQrItem(item);
-                setView("qr");
-              }}
-            />
-          )}
-
-          {/* VIEW 5: CERAMIC BOARDING-PASS QR */}
-          {view === "qr" && (
-            <CeramicQrPass
-              item={qrItem}
-              theme={theme}
-              onClose={() => setView("pond")}
-            />
-          )}
-        </main>
-
-        {/* Quiet Persistent Audio Dock (Desktop & Tablet) */}
-        {view !== "cinema" && activeAudioItem && (
-          <AudioTapePuck item={activeAudioItem} />
-        )}
-
-        {/* Mobile Bottom Bar */}
-        <nav className="sticky bottom-0 z-30 flex items-center justify-around border-t border-[var(--koi-rim)] bg-[var(--koi-bg)]/95 px-2 py-2.5 backdrop-blur-md md:hidden">
-          {navItems.map((nav) => {
-            const active =
-              view === nav.key || (nav.key === "pond" && view === "dial");
-            return (
-              <button
-                key={nav.key}
-                type="button"
-                onClick={() => {
-                  if (nav.key === "cinema") handleOpenCinema(items[0], 0);
-                  else if (nav.key === "qr") {
                     setQrItem(items[0] || null);
                     setView("qr");
-                  } else setView(nav.key);
+                  }}
+                  className={`hidden text-[13px] font-medium transition sm:inline ${
+                    view === "qr"
+                      ? "text-[var(--koi-ink)]"
+                      : "text-[var(--koi-muted)] hover:text-[var(--koi-ink)]"
+                  }`}
+                >
+                  QR Pass
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label="Toggle theme"
+                  className="p-1.5 text-[var(--koi-muted)] hover:text-[var(--koi-ink)]"
+                >
+                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  aria-label="Settings"
+                  className="p-1.5 text-[var(--koi-muted)] hover:text-[var(--koi-ink)]"
+                >
+                  <Settings className="h-4 w-4" />
+                </button>
+              </div>
+            </header>
+          )}
+
+          <main className="flex-1">
+            {view === "dial" && resolvedMedia && (
+              <RotaryCatchDeck
+                media={resolvedMedia}
+                onBack={() => setView("pond")}
+                onOpenSettings={() => setSettingsOpen(true)}
+                onCatch={handleCatchFromDeck}
+                onPickLocalFile={() => fileInputRef.current?.click()}
+                isProcessing={isProcessing}
+                progress={progress}
+                statusText={statusText}
+              />
+            )}
+
+            {view === "archive" && (
+              <ArchiveVault
+                items={items}
+                onOpenCinema={handleOpenCinema}
+                onOpenQr={(item) => {
+                  setQrItem(item);
+                  setView("qr");
                 }}
-                className={`text-[12px] font-medium ${
-                  active ? "text-[var(--koi-accent)]" : "text-[var(--koi-muted)]"
-                }`}
-              >
-                {nav.label}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+                onSelectAudio={(item) => {
+                  setActiveAudioItem(item);
+                  showToast(`Loaded "${item.title}"`);
+                }}
+                onDeleteItem={handleDeleteItem}
+                onAttachTranscript={handleAttachTranscript}
+                onPickLocalFile={() => fileInputRef.current?.click()}
+              />
+            )}
+
+            {view === "cinema" && (
+              <StillCinema
+                items={items}
+                initialIndex={cinemaState.index}
+                initialSeekSec={cinemaState.seekSec}
+                onClose={() => setView("archive")}
+                onHandoffAudio={(item) => {
+                  setActiveAudioItem(item);
+                  setView("archive");
+                }}
+                onOpenQr={(item) => {
+                  setQrItem(item);
+                  setView("qr");
+                }}
+              />
+            )}
+
+            {view === "qr" && (
+              <CeramicQrPass
+                item={qrItem}
+                theme={theme}
+                onClose={() => setView("pond")}
+              />
+            )}
+          </main>
+
+          {view !== "cinema" && activeAudioItem && (
+            <AudioTapePuck item={activeAudioItem} />
+          )}
+        </div>
+      )}
 
       {/* SETTINGS MODAL */}
       <SettingsModal
@@ -714,7 +732,7 @@ export default function KoiWebApp() {
 
       {/* QUIET TOAST */}
       {toast && (
-        <div className="fixed bottom-16 right-6 z-50 rounded-lg border border-[var(--koi-rim-strong)] bg-[var(--koi-surf)] px-4 py-2.5 text-[12.5px] font-medium text-[var(--koi-ink)] shadow-xl">
+        <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-[var(--koi-rim-strong)] bg-[var(--koi-surf)]/95 px-4 py-2.5 text-[12.5px] font-medium text-[var(--koi-ink)] shadow-xl backdrop-blur-md">
           {toast}
         </div>
       )}

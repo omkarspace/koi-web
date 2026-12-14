@@ -1,44 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Instrument_Serif,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const geistSans = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["300", "400", "500"],
   style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Koi — Drop a stream. Keep it still.",
+  title: "Koi — Save any video or audio. Keep it still.",
   description:
-    "Open-source on-device media archiver, local FFmpeg.wasm toolkit, spoken transcript archive & Still Cinema. Zero ads, zero logins.",
+    "Free, open-source video & audio downloader and local FFmpeg.wasm toolkit. Save clean clips, Discord <10MB exports, 5s GIFs & lossless FLAC with zero ads.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0C0B0A",
+  themeColor: "#060D0F",
   width: "device-width",
   initialScale: 1,
 };
@@ -52,7 +48,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+      className={`${geistSans.variable} ${newsreader.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <body className="antialiased selection:bg-[#E8522E]/25">
