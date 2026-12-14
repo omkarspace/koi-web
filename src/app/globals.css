@@ -1,29 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --koi-bg: #0d0c0b;
-  --koi-surf: #191716;
-  --koi-surf-2: #24201e;
-  --koi-ink: #f6f1ea;
-  --koi-muted: #9a8e86;
-  --koi-accent: #ff5e3a;
-  --koi-accent-soft: rgba(255, 94, 58, 0.16);
-  --koi-rim: rgba(255, 255, 255, 0.11);
-  --koi-ticket-bg: #f6f1ea;
-  --koi-ticket-ink: #171412;
+  --koi-bg: #0c0b0a;
+  --koi-rail: #11100f;
+  --koi-surf: #171514;
+  --koi-surf-2: #1f1d1b;
+  --koi-ink: #f2ede6;
+  --koi-muted: #8a817a;
+  --koi-faint: #57504b;
+  --koi-accent: #e8522e;
+  --koi-accent-soft: rgba(232, 82, 46, 0.13);
+  --koi-rim: rgba(242, 237, 230, 0.085);
+  --koi-rim-strong: rgba(242, 237, 230, 0.16);
+  --koi-ticket-bg: #f4efe8;
+  --koi-ticket-ink: #161412;
 }
 
 [data-theme="light"] {
-  --koi-bg: #f6f1ea;
-  --koi-surf: #ede5dc;
-  --koi-surf-2: #e3d8cc;
-  --koi-ink: #1a1614;
-  --koi-muted: #6d6158;
-  --koi-accent: #d9451a;
-  --koi-accent-soft: rgba(217, 69, 26, 0.14);
-  --koi-rim: rgba(26, 22, 20, 0.11);
-  --koi-ticket-bg: #161413;
-  --koi-ticket-ink: #f6f1ea;
+  --koi-bg: #f5f0e8;
+  --koi-rail: #efe9df;
+  --koi-surf: #eae3d7;
+  --koi-surf-2: #e2d9cb;
+  --koi-ink: #191614;
+  --koi-muted: #6e645c;
+  --koi-faint: #9d9288;
+  --koi-accent: #cf431c;
+  --koi-accent-soft: rgba(207, 67, 28, 0.11);
+  --koi-rim: rgba(25, 22, 20, 0.09);
+  --koi-rim-strong: rgba(25, 22, 20, 0.17);
+  --koi-ticket-bg: #161412;
+  --koi-ticket-ink: #f4efe8;
 }
 
 * {
@@ -37,17 +43,13 @@ body {
   color: var(--koi-ink);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 260ms ease, color 260ms ease;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 .font-editorial {
-  font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
-  letter-spacing: -0.025em;
-}
-
-.font-display {
-  font-family: var(--font-display), system-ui, sans-serif;
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif), Georgia, serif;
+  letter-spacing: -0.01em;
 }
 
 .font-mono-tabular {
@@ -65,32 +67,36 @@ body {
 }
 
 .animate-disc-spin {
-  animation: slow-spin 9s linear infinite;
+  animation: slow-spin 10s linear infinite;
 }
 
-.koi-ambient-dark {
-  background:
-    radial-gradient(ellipse 60% 42% at 22% 12%, rgba(255, 94, 58, 0.16) 0%, transparent 62%),
-    radial-gradient(ellipse 58% 48% at 84% 84%, rgba(20, 86, 92, 0.28) 0%, transparent 64%),
+/* Restraint: ultra-subtle radial surface depth, zero loud neon gradients */
+.koi-stage-dark {
+  background: radial-gradient(
+      620px 460px at 50% 42%,
+      rgba(26, 62, 68, 0.14) 0%,
+      transparent 72%
+    ),
     var(--koi-bg);
 }
 
-.koi-ambient-light {
-  background:
-    radial-gradient(ellipse 62% 44% at 78% 16%, rgba(217, 69, 26, 0.12) 0%, transparent 58%),
-    radial-gradient(ellipse 62% 52% at 18% 84%, rgba(128, 192, 186, 0.28) 0%, transparent 62%),
+.koi-stage-light {
+  background: radial-gradient(
+      620px 460px at 50% 42%,
+      rgba(148, 194, 190, 0.2) 0%,
+      transparent 72%
+    ),
     var(--koi-bg);
 }
 
-/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--koi-rim);
+  background: var(--koi-rim-strong);
   border-radius: 999px;
 }

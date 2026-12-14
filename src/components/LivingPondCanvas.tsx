@@ -320,7 +320,7 @@ export function LivingPondCanvas({
         ctx.restore();
       };
 
-      const rCur = orbiting ? orbitR : 78;
+      const rCur = orbiting ? orbitR : 92;
       const a1 = baseAngle;
       const a2 = baseAngle + Math.PI;
       const x1 = cx + Math.cos(a1) * rCur;

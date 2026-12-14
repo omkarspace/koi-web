@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import {
+  Instrument_Serif,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import "./globals.css";
 
@@ -10,38 +14,31 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["400", "500", "600"],
   variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Koi Web — Drop a stream. Keep it still.",
+  title: "Koi — Drop a stream. Keep it still.",
   description:
-    "Free, MIT open-source, browser-first media archiver, on-device FFmpeg.wasm Share-Ready studio (Discord <10MB, 5s GIF, Clean EXIF), Offline Video Brain & Still Cinema. Zero ads, zero logins.",
+    "Open-source on-device media archiver, local FFmpeg.wasm toolkit, spoken transcript archive & Still Cinema. Zero ads, zero logins.",
   manifest: "/manifest.webmanifest",
-  icons: {
-    icon: "/favicon.svg",
-  },
-  openGraph: {
-    title: "Koi Web — Drop a stream. Keep it still.",
-    description:
-      "Living Zen Pond UX, Leica rotary format dial, client-side FFmpeg.wasm Share-Ready, spoken transcript search & Still Cinema.",
-    type: "website",
-  },
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D0C0B",
+  themeColor: "#0C0B0A",
   width: "device-width",
   initialScale: 1,
 };
@@ -55,10 +52,10 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      className={`${plusJakarta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="antialiased selection:bg-[#FF5E3A]/30">
+      <body className="antialiased selection:bg-[#E8522E]/25">
         <AnalyticsProvider />
         {children}
       </body>
