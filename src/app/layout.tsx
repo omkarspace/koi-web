@@ -37,19 +37,11 @@ export const metadata: Metadata = {
     "Free, MIT open-source video & audio downloader and local FFmpeg.wasm toolkit in your browser. Save clean clips, compress videos under 10MB for Discord, make 5s GIFs, extract lossless FLAC & strip EXIF metadata with zero ads and zero login.",
   applicationName: "Koi Web",
   keywords: [
-    "open source video downloader",
-    "ad-free video downloader",
-    "browser ffmpeg wasm",
-    "compress video under 10mb for discord",
-    "discord 10mb video compressor no upload",
-    "cobalt alternative",
-    "strip video exif metadata online",
-    "extract lossless flac in browser",
-    "5 second gif maker ffmpeg",
-    "reddit video downloader no ads",
-    "bluesky video downloader",
-    "youtube transcript search",
-    "koi media downloader",
+    "Koi Web",
+    "open-source video and audio downloader",
+    "local FFmpeg.wasm toolkit",
+    "Discord 10MB video compressor",
+    "EXIF metadata stripper",
   ],
   authors: [{ name: "Omkar Kamble", url: "https://github.com/omkarspace" }],
   creator: "omkarspace",
@@ -146,6 +138,11 @@ const STRUCTURED_DATA = {
         addressRegion: "MH",
         addressCountry: "IN",
       },
+      knowsAbout: [
+        "open-source video and audio downloader",
+        "local FFmpeg.wasm toolkit",
+        "Discord 10MB video compression",
+      ],
       sameAs: [
         "https://github.com/omkarspace/koi-web",
         "https://github.com/omkarspace/koi",
@@ -163,6 +160,8 @@ const STRUCTURED_DATA = {
       softwareVersion: "4.1.0",
       isAccessibleForFree: true,
       license: "https://opensource.org/licenses/MIT",
+      keywords:
+        "Koi Web, open-source video and audio downloader, local FFmpeg.wasm toolkit",
       description:
         "Open-source browser video & audio downloader and client-side FFmpeg.wasm toolkit. Compress videos under 10MB for Discord, make 5-second GIFs, extract lossless FLAC or OPUS audio, search spoken transcripts, and strip EXIF metadata locally in your browser with zero ads.",
       offers: {

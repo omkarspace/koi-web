@@ -80,6 +80,26 @@ export default function ContactPage() {
           </div>
         </div>
 
+        <section className="mt-8 space-y-3 rounded-xl border border-white/10 bg-[#0B181C]/50 p-5 text-[14px] leading-relaxed text-[#F2EDE6]/74">
+          <h2 className="font-editorial text-[22px] text-[#F2EDE6]">
+            Responsible Security Disclosures &amp; Open-Source Maintenance
+          </h2>
+          <p>
+            If you discover a security issue in Koi Web (such as an SSRF bypass in{" "}
+            <code className="font-mono-tabular text-[12.5px]">/api/resolve</code> or{" "}
+            <code className="font-mono-tabular text-[12.5px]">/api/proxy</code>) or in
+            the Koi Android APK, please email{" "}
+            <a
+              href="mailto:omkarspace@gmail.com"
+              className="text-[#E8522E] underline underline-offset-4"
+            >
+              omkarspace@gmail.com
+            </a>{" "}
+            directly before opening a public issue. Reports are reviewed by the
+            maintainer in Pune, India, and patched transparently in the MIT repositories.
+          </p>
+        </section>
+
         <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-[13px] text-[#F2EDE6]/55">
           <Link href="/" className="text-[#E8522E] hover:underline">
             ← Back to Koi Pond
