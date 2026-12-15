@@ -571,6 +571,23 @@ export default function KoiWebApp() {
                 Try sample clip
               </button>
             </div>
+
+            {/* Semantic no-JS & screen-reader summary (keeps visual pond 100% minimal & zero-scroll) */}
+            <section className="sr-only" aria-label="About Koi Web">
+              <h2>Free Open-Source Browser Video Downloader and FFmpeg.wasm Toolkit</h2>
+              <p>
+                Koi Web is a free, MIT-licensed open-source media archiver and client-side
+                FFmpeg.wasm toolkit built for fast, ad-free saving and local transcoding.
+                Paste links from YouTube, X, Reddit, Bluesky, or direct MP4, WebM, MOV,
+                and MP3 URLs — or drag any local video or audio file onto the pond to
+                compress clips under 10MB for Discord, generate two-pass 5-second GIFs,
+                extract lossless FLAC or compact OPUS audio, and strip EXIF, GPS, and
+                encoder metadata locally in your browser with zero uploads and zero login.
+                Saved clips and searchable spoken transcripts stay privately in local
+                IndexedDB storage, with an optional self-hosted Docker yt-dlp engine and
+                a free native Android companion app for 1,000+ sites.
+              </p>
+            </section>
           </main>
 
           {/* Minimal Bottom Strip (Zero Scroll, Uncluttered) */}
@@ -585,6 +602,15 @@ export default function KoiWebApp() {
               </Link>
               <Link href="/compare" className="transition hover:text-[var(--koi-ink)]">
                 Compare
+              </Link>
+              <Link href="/about" className="hidden transition hover:text-[var(--koi-ink)] sm:inline">
+                About
+              </Link>
+              <Link href="/privacy" className="hidden transition hover:text-[var(--koi-ink)] sm:inline">
+                Privacy
+              </Link>
+              <Link href="/contact" className="hidden transition hover:text-[var(--koi-ink)] sm:inline">
+                Contact
               </Link>
               <a
                 href="https://github.com/omkarspace/koi-web"

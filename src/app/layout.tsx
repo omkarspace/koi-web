@@ -132,6 +132,20 @@ const STRUCTURED_DATA = {
       name: "Koi",
       url: SITE_URL,
       logo: `${SITE_URL}/favicon.svg`,
+      email: "mailto:omkarspace@gmail.com",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "technical support",
+        email: "omkarspace@gmail.com",
+        url: `${SITE_URL}/contact`,
+        availableLanguage: ["English"],
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Pune",
+        addressRegion: "MH",
+        addressCountry: "IN",
+      },
       sameAs: [
         "https://github.com/omkarspace/koi-web",
         "https://github.com/omkarspace/koi",
